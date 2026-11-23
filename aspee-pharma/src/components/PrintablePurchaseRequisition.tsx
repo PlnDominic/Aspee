@@ -5,6 +5,7 @@ import Modal from './Modal';
 import { ArrowLeft, Download, Mail, MapPin, Phone, Printer } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 interface PrintablePurchaseRequisitionProps {
     isOpen: boolean;
@@ -155,7 +156,7 @@ export default function PrintablePurchaseRequisition({ isOpen, onClose, request 
 
         win.document.write(`<!DOCTYPE html><html><head>
             <meta charset="utf-8">
-            <title>Purchase Requisition - ${request.request_number}</title>
+            <title>Purchase Requisition - ${escapeHtml(request.request_number)}</title>
             <style>${docStyles}
                 @media print { body { background: white; } .a4-page { margin: 0; padding: 15mm 20mm; min-height: 297mm; } }
             </style>

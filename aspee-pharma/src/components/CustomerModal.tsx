@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { formatCurrency } from '@/lib/currency';
 import { postOpeningBalanceJournal } from '@/lib/autoPostJournal';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 interface CustomerModalProps {
     isOpen: boolean;
@@ -397,7 +398,7 @@ export default function CustomerModal({ isOpen, onClose, onSuccess, record, read
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Customer Profile - ${formData.name}</title>
+    <title>Customer Profile - ${escapeHtml(formData.name)}</title>
     <style>
         ${customerDocStyles}
         @media print {

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { formatCurrency } from '@/lib/currency';
 import { toast } from 'sonner';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 interface ReceiptViewModalProps {
     isOpen: boolean;
@@ -95,7 +96,7 @@ export default function ReceiptViewModal({ isOpen, onClose, receipt }: ReceiptVi
             .page-footer p:first-child { font-weight: 700; color: #334155; margin-bottom: 4px; }
             @media print { body { background: white; } .a4-page { margin: 0; padding: 15mm 20mm; box-shadow: none; } }
         `;
-        win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt - ${receipt.receipt_number}</title><style>${printStyles}</style></head><body>${content.outerHTML}</body></html>`);
+        win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt - ${escapeHtml(receipt.receipt_number)}</title><style>${printStyles}</style></head><body>${content.outerHTML}</body></html>`);
         win.document.close();
         win.onload = () => {
             win.focus();

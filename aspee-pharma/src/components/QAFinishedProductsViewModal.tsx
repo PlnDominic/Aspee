@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 interface QAFinishedProductsViewModalProps {
     isOpen: boolean;
@@ -241,7 +242,7 @@ export default function QAFinishedProductsViewModal({ isOpen, onClose, record, o
 <html>
 <head>
     <meta charset="utf-8">
-    <title>QA Finished Product Analysis - ${record.batch_number}</title>
+    <title>QA Finished Product Analysis - ${escapeHtml(record.batch_number)}</title>
     <style>${docStyles}</style>
 </head>
 <body>${clonedContent.outerHTML}</body>

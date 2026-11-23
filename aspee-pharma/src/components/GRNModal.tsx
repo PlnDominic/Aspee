@@ -24,6 +24,7 @@ import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { UNIT_OPTIONS, GROUPED_UNIT_OPTIONS } from '@/lib/constants';
 import UnitConversionHint from './UnitConversionHint';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 interface Product {
     id: string;
@@ -530,7 +531,7 @@ export default function GRNModal({ isOpen, onClose, onSave, initialData, mode = 
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Goods Receipt Note - ${grnNumber}</title>
+    <title>Goods Receipt Note - ${escapeHtml(grnNumber)}</title>
     <style>
         ${grnDocStyles}
         @media print {

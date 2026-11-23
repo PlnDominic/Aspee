@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import Modal from './Modal';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { Printer, Download, ArrowLeft, MapPin, Phone, Mail } from 'lucide-react';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 interface InvoiceViewModalProps {
     isOpen: boolean;
@@ -140,7 +141,7 @@ export default function InvoiceViewModal({ isOpen, onClose, invoice }: InvoiceVi
         if (!content) return;
         const win = window.open('', '_blank', 'width=900,height=700');
         if (!win) return;
-        win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice ${invoice.invoice_number}</title><style>${docStyles}</style></head><body>${content.outerHTML}</body></html>`);
+        win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice ${escapeHtml(invoice.invoice_number)}</title><style>${docStyles}</style></head><body>${content.outerHTML}</body></html>`);
         win.document.close();
         win.onload = () => { win.focus(); win.print(); };
     };

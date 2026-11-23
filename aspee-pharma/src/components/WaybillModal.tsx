@@ -10,6 +10,7 @@ import {
     Hash, MapPin, Package, Eye, ChevronRight,
 } from 'lucide-react';
 import { reconcileVanStockFromWaybills } from '@/lib/vanStock';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 interface WaybillModalProps {
     isOpen: boolean;
@@ -374,7 +375,7 @@ export default function WaybillModal({ isOpen, onClose, record }: WaybillModalPr
 <html>
 <head>
 <meta charset="utf-8">
-<title>Waybill – ${waybillNumber}</title>
+<title>Waybill – ${escapeHtml(waybillNumber)}</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial,Helvetica,sans-serif;background:white}

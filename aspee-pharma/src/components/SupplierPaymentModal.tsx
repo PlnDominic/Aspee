@@ -21,6 +21,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { formatCurrency } from '@/lib/formatCurrency';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 interface PurchaseOrder {
     id: string;
@@ -358,7 +359,7 @@ export default function SupplierPaymentModal({ isOpen, onClose, onSave, initialD
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Payment Voucher - ${paymentNumber}</title>
+    <title>Payment Voucher - ${escapeHtml(paymentNumber)}</title>
     <style>
         ${payDocStyles}
         @media print {

@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { formatCurrency } from '@/lib/formatCurrency';
 import PrintableDeliveryNote from './PrintableDeliveryNote';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 interface DispatchModalProps {
     isOpen: boolean;
@@ -237,7 +238,7 @@ export default function DispatchModal({ isOpen, onClose, initialData, mode = 'cr
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Dispatch - ${dispatchNumber}</title>
+    <title>Dispatch - ${escapeHtml(dispatchNumber)}</title>
     <style>
         ${dispatchDocStyles}
         @media print {

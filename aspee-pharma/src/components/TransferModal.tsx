@@ -21,6 +21,7 @@ import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { ensureVanStockLocation, isVanStockLocation, isFinishedGoodsLocation, isSalespersonStockLocation } from '@/lib/vanStock';
 import { formatMixedBulk } from '@/lib/unitConversions';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 interface Product {
     id: string;
@@ -125,7 +126,7 @@ export default function TransferModal({ isOpen, onClose, onSave, initialData, mo
         if (!clonedContent) return;
         const printWindow = window.open('', '_blank', 'width=900,height=700');
         if (!printWindow) { toast.error('Please allow pop-ups to print'); return; }
-        const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Transfer - ${transferNumber}</title><style>${transferDocStyles}@media print { body { background: white; } .a4-page { margin: 0; padding: 15mm 20mm; } }</style></head><body>${clonedContent.outerHTML}</body></html>`;
+        const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Transfer - ${escapeHtml(transferNumber)}</title><style>${transferDocStyles}@media print { body { background: white; } .a4-page { margin: 0; padding: 15mm 20mm; } }</style></head><body>${clonedContent.outerHTML}</body></html>`;
         printWindow.document.write(html);
         printWindow.document.close();
         printWindow.onload = () => { printWindow.focus(); printWindow.print(); };

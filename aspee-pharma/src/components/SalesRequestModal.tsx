@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { reconcileVanStockFromWaybills } from '@/lib/vanStock';
 import { toBaseQty, toBulkQty } from '@/lib/unitConversions';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 interface SalesRequestModalProps {
     isOpen: boolean;
@@ -647,7 +648,7 @@ export default function SalesRequestModal({
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Sales Request - ${requestNumber}</title>
+    <title>Sales Request - ${escapeHtml(requestNumber)}</title>
     <style>
         ${docStyles}
         @media print {

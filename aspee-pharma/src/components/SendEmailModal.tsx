@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import Modal from './Modal';
 import { Mail, Send, Users, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
+import { escapeHtml } from '@/lib/escapeHtml';
+import { sanitizeHtml } from '@/lib/sanitizeHtml';
 
 interface SendEmailModalProps {
     isOpen: boolean;
@@ -88,7 +90,7 @@ function getTemplateContent(template: string, userName?: string): { subject: str
             return {
                 subject: 'Welcome to Aspee Pharmaceuticals',
                 body: wrapEmail('linear-gradient(135deg,#0891b2,#0d9488)', 'Welcome to the Team', `
-                    <p style="color:#334155;font-size:15px;margin:0 0 16px;">Dear <strong>${userName || '[Staff Name]'}</strong>,</p>
+                    <p style="color:#334155;font-size:15px;margin:0 0 16px;">Dear <strong>${userName ? escapeHtml(userName) : '[Staff Name]'}</strong>,</p>
                     <p style="color:#334155;font-size:14px;line-height:1.7;margin:0 0 16px;">Welcome to the <strong>Aspee Pharmaceuticals</strong> team! Your account has been created and you can now access the Factory Management System.</p>
                     <p style="color:#334155;font-size:14px;line-height:1.7;margin:0 0 24px;">Please log in using your registered email address. If you have any questions, reach out to your department head or the IT team.</p>
                     <div style="text-align:center;margin-bottom:24px;">
@@ -101,7 +103,7 @@ function getTemplateContent(template: string, userName?: string): { subject: str
             return {
                 subject: 'Your Role Has Been Updated — Aspee Pharmaceuticals',
                 body: wrapEmail('linear-gradient(135deg,#7c3aed,#8b5cf6)', 'Role Update', `
-                    <p style="color:#334155;font-size:15px;margin:0 0 16px;">Dear <strong>${userName || '[Staff Name]'}</strong>,</p>
+                    <p style="color:#334155;font-size:15px;margin:0 0 16px;">Dear <strong>${userName ? escapeHtml(userName) : '[Staff Name]'}</strong>,</p>
                     <p style="color:#334155;font-size:14px;line-height:1.7;margin:0 0 16px;">This is to inform you that your role within the Aspee Pharmaceuticals system has been updated. Your access permissions have been adjusted accordingly.</p>
                     <p style="color:#334155;font-size:14px;line-height:1.7;margin:0 0 16px;">If you believe this change was made in error, please contact the Administrator immediately.</p>
                     <p style="color:#64748b;font-size:14px;margin-top:20px;">Best regards,<br/><strong>Aspee Pharmaceuticals Management</strong></p>
@@ -111,7 +113,7 @@ function getTemplateContent(template: string, userName?: string): { subject: str
             return {
                 subject: 'Account Deactivation Notice — Aspee Pharmaceuticals',
                 body: wrapEmail('linear-gradient(135deg,#dc2626,#ef4444)', 'Account Notice', `
-                    <p style="color:#334155;font-size:15px;margin:0 0 16px;">Dear <strong>${userName || '[Staff Name]'}</strong>,</p>
+                    <p style="color:#334155;font-size:15px;margin:0 0 16px;">Dear <strong>${userName ? escapeHtml(userName) : '[Staff Name]'}</strong>,</p>
                     <p style="color:#334155;font-size:14px;line-height:1.7;margin:0 0 16px;">This is to inform you that your account has been deactivated. You will no longer be able to access the Aspee Pharmaceuticals system.</p>
                     <p style="color:#334155;font-size:14px;line-height:1.7;margin:0 0 16px;">If you have any questions or concerns, please contact the Human Resources department.</p>
                     <p style="color:#64748b;font-size:14px;margin-top:20px;">Best regards,<br/><strong>Aspee Pharmaceuticals Management</strong></p>
@@ -406,7 +408,7 @@ export default function SendEmailModal({ isOpen, onClose, users, preselectedUser
                             background: 'var(--slate-50)', fontSize: 12, color: 'var(--slate-600)',
                             maxHeight: 200, overflowY: 'auto',
                         }}>
-                            <div dangerouslySetInnerHTML={{ __html: body }} />
+                            <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(body) }} />
                         </div>
                     )}
                 </div>
