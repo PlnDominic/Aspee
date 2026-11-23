@@ -56,6 +56,7 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ success: true, report: data });
     } catch (error: any) {
-        return NextResponse.json({ error: error.message || 'Failed to update report review status.' }, { status: 500 });
+        console.error('[weekly-report/review]', error);
+        return NextResponse.json({ error: 'Failed to update report review status.' }, { status: 500 });
     }
 }

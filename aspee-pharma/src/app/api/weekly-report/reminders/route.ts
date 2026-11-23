@@ -120,6 +120,7 @@ export async function POST(request: Request) {
 
         return NextResponse.json({ success: true, message: `Reminder emails sent to: ${sentTo.join(', ')}` });
     } catch (error: any) {
-        return NextResponse.json({ error: error.message || 'Failed to send reminders.' }, { status: 500 });
+        console.error('[weekly-report/reminders]', error);
+        return NextResponse.json({ error: 'Failed to send reminders.' }, { status: 500 });
     }
 }

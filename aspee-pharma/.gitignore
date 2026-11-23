@@ -41,3 +41,20 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+# local tooling, debug output and one-off inspection scripts
+/.claude/settings.local.json
+/Microsoft/
+/*.log
+/build_output.txt
+/lint_output.txt
+/locations_output.txt
+/*_inspection.json
+/schema_inspect.txt
+/schema_output.json
+/h.mn
+/check_*.js
+/inspect_*.js
+/test_*.js
+/fetch_locations.js
+/screenshot_grn.js

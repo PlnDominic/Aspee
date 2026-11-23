@@ -526,6 +526,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: true, message: `Report sent to ${mdEmail}` });
     } catch (err: any) {
         console.error('[weekly-report]', err);
-        return NextResponse.json({ error: err.message || 'Unknown error' }, { status: 500 });
+        console.error('[weekly-report]', err);
+        return NextResponse.json({ error: 'Failed to process weekly report.' }, { status: 500 });
     }
 }
