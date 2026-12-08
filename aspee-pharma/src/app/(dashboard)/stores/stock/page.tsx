@@ -14,6 +14,7 @@ import { logAudit } from '@/lib/auditLog';
 import { toast } from 'sonner';
 import SendToMDModal from '@/components/SendToMDModal';
 import OpeningStockModal from '@/components/OpeningStockModal';
+import LocationStockModal from '@/components/LocationStockModal';
 
 interface Location {
     id: string;
@@ -45,6 +46,7 @@ export default function StockLevelsPage() {
     const [filterType, setFilterType] = useState<string>('All');
     const [isReportModalOpen, setIsReportModalOpen] = useState(false);
     const [isOpeningStockOpen, setIsOpeningStockOpen] = useState(false);
+    const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
 
     const { data: stockData, isLoading: loading, refetch } = useFetch<StockData>(
         ['stock-levels-matrix'],
@@ -483,10 +485,17 @@ export default function StockLevelsPage() {
                         const locTotal = stockRows.reduce((sum, r) => sum + (r.locations[loc.id] || 0), 0);
                         const itemCount = stockRows.filter(r => (r.locations[loc.id] || 0) > 0).length;
                         return (
-                            <div
+                            <button
+                                type="button"
                                 key={loc.id}
+                                onClick={() => setSelectedLocation(loc)}
+                                title="View items at this location"
+                                className="loc-card"
                                 style={{
                                     flex: '1 1 180px',
+                                    textAlign: 'left',
+                                    cursor: 'pointer',
+                                    font: 'inherit',
                                     background: 'var(--card-bg)',
                                     borderRadius: 10,
                                     border: '1px solid var(--slate-200)',
@@ -509,7 +518,7 @@ export default function StockLevelsPage() {
                                         {locTotal.toLocaleString()} units &middot; {itemCount} items
                                     </p>
                                 </div>
-                            </div>
+                            </button>
                         );
                     })}
                 </div>
@@ -556,6 +565,13 @@ export default function StockLevelsPage() {
                 isOpen={isReportModalOpen}
                 onClose={() => setIsReportModalOpen(false)}
                 department="Stores"
+            />
+
+            <LocationStockModal
+                isOpen={!!selectedLocation}
+                onClose={() => setSelectedLocation(null)}
+                location={selectedLocation}
+                rows={stockRows}
             />
 
             <OpeningStockModal

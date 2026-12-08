@@ -5,6 +5,7 @@ import Modal from './Modal';
 import { User, Mail, Phone, Shield, Building2, Activity, Lock, KeyRound } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
+import { ROLE_OPTIONS, roleOptionValue, roleDisplayName } from '@/lib/roleLevels';
 import { MODULES, BUTTONS, roleDefaultAccess, editWindowDaysForRole, formatEditWindow, type ModuleAccess } from '@/lib/modulePermissions';
 
 interface UserFormData {
@@ -13,6 +14,7 @@ interface UserFormData {
     email: string;
     phone: string;
     role: string;
+    role_level: 'Manager' | 'Officer';
     department: string;
     status: 'Active' | 'Inactive';
     mfa_enabled: boolean;
@@ -27,20 +29,6 @@ interface UserModalProps {
     onSuccess: (user: UserFormData) => Promise<void>;
     record?: any;
 }
-
-const roles = [
-    'Super Admin',
-    'Managing Director',
-    'Sales Manager',
-    'Store Manager',
-    'Purchasing Manager',
-    'Accountant',
-    'Production Manager',
-    'Van Sales Rep',
-    'Quality Assurance',
-    'HR Manager',
-    'Internal Auditor'
-];
 
 const departments = [
     'Administration',
@@ -59,6 +47,7 @@ const initialFormData: UserFormData = {
     email: '',
     phone: '',
     role: 'Sales Manager',
+    role_level: 'Manager',
     department: 'Sales',
     status: 'Active',
     mfa_enabled: false,
@@ -80,6 +69,7 @@ export default function UserModal({ isOpen, onClose, onSuccess, record }: UserMo
                 email: record.email || '',
                 phone: record.phone || '',
                 role: record.role || 'Sales Manager',
+                role_level: record.role_level === 'Officer' ? 'Officer' : 'Manager',
                 department: record.department || 'Sales',
                 status: record.status || 'Active',
                 mfa_enabled: record.mfa_enabled || false,
@@ -225,12 +215,15 @@ export default function UserModal({ isOpen, onClose, onSuccess, record }: UserMo
                                 <Shield size={16} className="user-form-input-icon" />
                                 <select
                                     required
-                                    value={formData.role}
-                                    onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                                    value={roleOptionValue(formData.role, formData.role_level)}
+                                    onChange={(e) => {
+                                        const option = ROLE_OPTIONS.find((o) => o.value === e.target.value);
+                                        if (option) setFormData({ ...formData, role: option.role, role_level: option.level });
+                                    }}
                                     className="user-form-input has-icon"
                                 >
-                                    {roles.map((role) => (
-                                        <option key={role} value={role}>{role}</option>
+                                    {ROLE_OPTIONS.map((option) => (
+                                        <option key={option.value} value={option.value}>{option.label}</option>
                                     ))}
                                 </select>
                             </div>
@@ -337,7 +330,7 @@ export default function UserModal({ isOpen, onClose, onSuccess, record }: UserMo
                                 type="number"
                                 min={1}
                                 value={formData.edit_window_override_days ?? ''}
-                                placeholder={`Default for ${formData.role}: ${formatEditWindow(editWindowDaysForRole(formData.role))}`}
+                                placeholder={`Default for ${roleDisplayName(formData.role, formData.role_level)}: ${formatEditWindow(editWindowDaysForRole(formData.role))}`}
                                 onChange={(e) => setFormData({
                                     ...formData,
                                     edit_window_override_days: e.target.value ? Number(e.target.value) : null,

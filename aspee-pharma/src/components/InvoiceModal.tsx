@@ -10,6 +10,7 @@ import { generatePDF } from '@/lib/pdfGenerator';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { getVanStockLocationByVanId, reconcileVanStockFromWaybills } from '@/lib/vanStock';
 import { formatMixedBulk } from '@/lib/unitConversions';
+import { fetchCustomerBalance } from '@/lib/creditLimit';
 
 interface InvoiceModalProps {
     isOpen: boolean;
@@ -198,7 +199,7 @@ export default function InvoiceModal({ isOpen, onClose, onSave, record }: Invoic
         try {
             const { data, error } = await supabase
                 .from('customers')
-                .select('id, name, status, customer_location, sales_person, route')
+                .select('id, name, status, customer_location, sales_person, route, credit_limit')
                 .eq('status', 'Active')
                 .order('name');
             if (error) throw error;
@@ -398,6 +399,37 @@ export default function InvoiceModal({ isOpen, onClose, onSave, record }: Invoic
         }
 
         setLoading(true);
+
+        // Only the credit portion adds to what the customer owes; warn sales
+        // before it takes them past their limit, but let them proceed.
+        const creditCustomer = customers.find(
+            (c) => (c.name || '').trim().toLowerCase() === customerName.trim().toLowerCase()
+        );
+        const creditLimit = Number(creditCustomer?.credit_limit) || 0;
+        if (creditLimit > 0 && creditSalesTotal > 0) {
+            try {
+                const currentBalance = await fetchCustomerBalance(customerName, record?.id);
+                const projected = currentBalance + creditSalesTotal;
+                if (projected > creditLimit) {
+                    const proceed = window.confirm(
+                        `${customerName} will exceed their credit limit.\n\n` +
+                        `Credit limit: ${formatCurrency(creditLimit)}\n` +
+                        `Current balance: ${formatCurrency(currentBalance)}\n` +
+                        `This invoice (credit): ${formatCurrency(creditSalesTotal)}\n` +
+                        `Amount over limit: ${formatCurrency(projected - creditLimit)}\n\n` +
+                        'Do you want to continue anyway?'
+                    );
+                    if (!proceed) {
+                        setLoading(false);
+                        return;
+                    }
+                }
+            } catch (error: any) {
+                toast.error('Could not check credit limit: ' + error.message);
+                setLoading(false);
+                return;
+            }
+        }
 
         const headerData = {
             ...(record ? { id: record.id } : {}),

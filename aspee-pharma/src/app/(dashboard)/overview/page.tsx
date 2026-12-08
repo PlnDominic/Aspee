@@ -6,6 +6,8 @@ import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import EntityLink from '@/components/EntityLink';
 import { useFetch, useCurrentUser } from '@/lib/hooks';
+import { fetchCreditExceededCustomers, type CreditExceededRow } from '@/lib/creditLimit';
+import { formatCurrency } from '@/lib/formatCurrency';
 import { checkAndNotifyOverdueInvoices, checkAndNotifyExpiringStock } from '@/lib/notifications';
 import {
     AlertTriangle,
@@ -190,6 +192,11 @@ export default function DashboardPage() {
 
             return { data: formattedVans, error: null };
         }
+    );
+
+    const { data: creditExceeded = [], isError: creditExceededError } = useFetch<CreditExceededRow[]>(
+        ['credit-limit-exceeded'],
+        fetchCreditExceededCustomers
     );
 
     // 7. Expiry Alerts
@@ -651,6 +658,51 @@ export default function DashboardPage() {
                     </div>
                 </div>
             </div>
+
+            {/* ─── Credit Limit Exceeded ─── */}
+            {!creditExceededError && (
+                <div className="credit-exceeded-card" style={{ ...cardStyle, marginBottom: 24 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                        <div>
+                            <h3 style={sectionTitle}>Credit Limit Exceeded</h3>
+                            <p style={sectionSub}>
+                                {creditExceeded.length === 0
+                                    ? 'No customer is over their credit limit'
+                                    : `${creditExceeded.length} customer${creditExceeded.length === 1 ? '' : 's'} over their limit`}
+                            </p>
+                        </div>
+                        <AlertTriangle size={20} color={creditExceeded.length ? 'var(--danger)' : 'var(--success)'} />
+                    </div>
+                    {creditExceeded.length > 0 && (
+                        <div className="credit-exceeded-wrap">
+                            <table className="credit-exceeded-table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Route</th>
+                                        <th>Sales Person</th>
+                                        <th className="credit-exceeded-num">Credit Limit</th>
+                                        <th className="credit-exceeded-num">Amount Exceeded</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {creditExceeded.map(row => (
+                                        <tr key={row.id}>
+                                            <td className="credit-exceeded-name">
+                                                <Link href={`/customers?search=${encodeURIComponent(row.name)}`}>{row.name}</Link>
+                                            </td>
+                                            <td>{row.route}</td>
+                                            <td>{row.sales_person}</td>
+                                            <td className="credit-exceeded-num">{formatCurrency(row.credit_limit)}</td>
+                                            <td className="credit-exceeded-num credit-exceeded-over">{formatCurrency(row.exceeded)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* ─── Row 4: Stock Alerts ─── */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 20, marginBottom: 24 }}>

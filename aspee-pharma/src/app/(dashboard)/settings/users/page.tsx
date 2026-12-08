@@ -12,6 +12,7 @@ import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { logAudit } from '@/lib/auditLog';
 import { useSupabaseQuery } from '@/lib/hooks';
+import { ROLE_OPTIONS, roleDisplayName, roleOptionValue } from '@/lib/roleLevels';
 
 const roleColors: Record<string, { bg: string; color: string }> = {
     'Super Admin': { bg: 'linear-gradient(135deg, #7c3aed20, #8b5cf620)', color: '#7c3aed' },
@@ -144,7 +145,7 @@ export default function UserManagementPage() {
             await logAudit({
                 action: 'CREATE',
                 module: 'Users',
-                description: `Created new user: ${formData.email} (${formData.role})`,
+                description: `Created new user: ${formData.email} (${roleDisplayName(formData.role, formData.role_level)})`,
                 record_id: json.user?.id,
                 record_type: 'system_users',
                 new_values: formData,
@@ -212,14 +213,14 @@ export default function UserManagementPage() {
         {
             key: 'role',
             label: 'Role',
-            render: (v: unknown) => {
+            render: (v: unknown, row: any) => {
                 const style = roleColors[v as string] || { bg: 'var(--slate-100)', color: 'var(--slate-600)' };
                 return (
                     <span style={{
                         padding: '3px 10px', borderRadius: 6, fontSize: 11, fontWeight: 600,
                         background: style.bg, color: style.color,
                     }}>
-                        {v as string}
+                        {roleDisplayName(v as string, row.role_level)}
                     </span>
                 );
             },
@@ -330,15 +331,17 @@ export default function UserManagementPage() {
             }}>
                 <h3 style={{ fontSize: 11, fontWeight: 700, color: 'var(--slate-900)', marginBottom: 14 }}>Roles Overview</h3>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                    {Object.entries(roleColors).map(([role, style]) => {
-                        const count = users.filter((u) => u.role === role).length;
+                    {ROLE_OPTIONS.map((option) => {
+                        const role = option.role;
+                        const style = roleColors[role] || { bg: 'var(--slate-100)', color: 'var(--slate-600)' };
+                        const count = users.filter((u) => roleOptionValue(u.role, u.role_level) === option.value).length;
                         return (
-                            <div key={role} style={{
+                            <div key={option.value} style={{
                                 display: 'flex', alignItems: 'center', gap: 8,
                                 padding: '8px 14px', borderRadius: 8, background: style.bg,
                                 border: `1px solid ${style.color}20`,
                             }}>
-                                <span style={{ fontSize: 11, fontWeight: 600, color: style.color }}>{role}</span>
+                                <span style={{ fontSize: 11, fontWeight: 600, color: style.color }}>{option.label}</span>
                                 <span style={{
                                     width: 22, height: 22, borderRadius: '50%',
                                     background: style.color, color: 'white',

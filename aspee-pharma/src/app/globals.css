@@ -713,3 +713,26 @@ body {
 /* Hide number input spinners in waybill table */
 input[type=number].no-spinner::-webkit-outer-spin-button,
 input[type=number].no-spinner::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Stock location tiles + location items modal */
+.loc-card { transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
+.loc-card:hover { border-color: var(--primary-500) !important; box-shadow: var(--card-shadow); transform: translateY(-1px); }
+.loc-stock-search { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--slate-200); border-radius: 8px; margin-bottom: 12px; color: var(--slate-400); }
+.loc-stock-search input { flex: 1; border: none; outline: none; background: transparent; font-size: 12px; color: var(--slate-800); }
+.loc-stock-table-wrap { max-height: 55vh; overflow: auto; border: 1px solid var(--slate-200); border-radius: 8px; }
+.loc-stock-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.loc-stock-table th { position: sticky; top: 0; background: var(--card-bg); text-align: left; padding: 10px 12px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--slate-500); border-bottom: 1px solid var(--slate-200); }
+.loc-stock-table td { padding: 10px 12px; border-bottom: 1px solid var(--slate-100); color: var(--slate-700); }
+.loc-stock-name { font-weight: 600; color: var(--slate-900) !important; }
+.loc-stock-num { text-align: right !important; font-weight: 600; }
+.loc-stock-empty { text-align: center; color: var(--slate-400) !important; padding: 24px 12px !important; }
+
+/* Dashboard: credit limit exceeded */
+.credit-exceeded-wrap { overflow-x: auto; }
+.credit-exceeded-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.credit-exceeded-table th { text-align: left; padding: 10px 12px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--slate-500); border-bottom: 1px solid var(--slate-200); white-space: nowrap; }
+.credit-exceeded-table td { padding: 12px; border-bottom: 1px solid var(--slate-100); color: var(--slate-700); }
+.credit-exceeded-name a { font-weight: 600; color: var(--slate-900); text-decoration: none; }
+.credit-exceeded-name a:hover { color: var(--primary-500); }
+.credit-exceeded-num { text-align: right !important; white-space: nowrap; }
+.credit-exceeded-over { font-weight: 700; color: var(--danger) !important; }

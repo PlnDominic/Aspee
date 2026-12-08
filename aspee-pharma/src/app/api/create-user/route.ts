@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
 
         const { body, error: bodyError } = await readJsonBody<any>(req, 10 * 1024);
         if (bodyError) return bodyError;
-        const { name, email, phone, role, department, status, mfa_enabled, edit_window_override_days, permissions } = body || {};
+        const { name, email, phone, role, role_level, department, status, mfa_enabled, edit_window_override_days, permissions } = body || {};
 
         if (!email || !name || !role) {
             return NextResponse.json({ error: 'name, email, and role are required.' }, { status: 400 });
@@ -129,6 +129,7 @@ export async function POST(req: NextRequest) {
         const normalizedEmail = String(email).trim().toLowerCase();
         const normalizedName = String(name).trim();
         const normalizedRole = String(role).trim();
+        const normalizedRoleLevel = role_level === 'Officer' ? 'Officer' : 'Manager';
         const tempPassword = generatePassword();
 
         let createdAuthUserId: string | null = null;
@@ -165,6 +166,7 @@ export async function POST(req: NextRequest) {
                 email: normalizedEmail,
                 phone,
                 role: normalizedRole,
+                role_level: normalizedRoleLevel,
                 department,
                 status,
                 mfa_enabled,
