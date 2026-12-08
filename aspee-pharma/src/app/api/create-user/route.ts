@@ -166,7 +166,7 @@ export async function POST(req: NextRequest) {
                 email: normalizedEmail,
                 phone,
                 role: normalizedRole,
-                role_level: normalizedRoleLevel,
+                ...(normalizedRoleLevel === 'Officer' ? { role_level: normalizedRoleLevel } : {}),
                 department,
                 status,
                 mfa_enabled,

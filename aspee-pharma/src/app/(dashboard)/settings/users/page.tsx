@@ -57,6 +57,7 @@ export default function UserManagementPage() {
             // ── Editing an existing user ──────────────────────────────────────
             if (formData.id) {
                 const { id, permissions, buttonPermissions, ...updateData } = formData;
+                if (updateData.role_level !== 'Officer' && selectedUser?.role_level !== 'Officer') delete updateData.role_level;
                 const { error } = await supabase
                     .from('system_users')
                     .update(updateData)
